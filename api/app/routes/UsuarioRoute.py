@@ -102,7 +102,6 @@ def editar_perfil_usuario(usuario_id):
     """
     dados = request.get_json()
     perfil = dados.get('perfil')
-    print(perfil)
 
     if not perfil:
         return jsonify({'erro': 'Novo perfil não fornecido'}), 400

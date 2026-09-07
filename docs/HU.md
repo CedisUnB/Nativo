@@ -27,9 +27,9 @@ Priorização utilizando moscow
 | EP04 | HU07 | Eu enquanto, usuário, desejo compartilhar eventos/pesquisas relacionadas aos Munduruku | wont |
 | EP05 | HU08 | Eu enquanto, usuário, quero poder ajustar o tamanho da fonte do aplicativo | could |
 | EP02 | HU09 | Eu enquanto, usuário, desejo favoritar traduções pesquisadas | should |
-| EP02 | HU10 | Eu enquanto, usuário, desejo ver histórico das últimas palavras pesquisadas | could |
+| EP02 | HU10 | Eu enquanto, usuário, desejo ver histórico das últimas palavras pesquisadas | should |
 | EP02 | HU11 | Eu enquanto, usuário, desejo buscar por discursos nas traduções favoritas | could |
-| EP02 | HU12 | Eu enquanto, usuário, desejo excluir traduções do meu histórico | should |
+| EP02 | HU12 | Eu enquanto, usuário, desejo excluir traduções do meu histórico | could |
 | EP02 | HU13 | Eu enquanto, usuário, desejo excluir traduções das minhas traduções favoritas | should |
 | EP03 | HU14 | Eu enquanto, professor, desejo adicionar tradução de um discurso para abastecer as possíveis traduções do aplicativo | must |
 | EP03 | HU16 | Eu enquanto, professor, quero ver uma lista das traduções que eu adicionei no aplicativo | must |
@@ -68,6 +68,7 @@ Priorização utilizando moscow
 | EP08 | HU50 | Eu enquanto, moderador, desejo poder buscar as traduções que existem no aplicativo pelo idioma e/ou discurso | could |
 | EP08 | HU52 | Eu enquanto, usuário, desejo denunciar uma tradução incorreta | could |
 | EP08 | HU53 | Eu enquanto, usuário, quero entrar em contato com a equipe de desenvolvimento para me candidatar a ser professor do aplicativo para poder contribuir com as traduções | wont |
+| EP04 | HU54 | Eu enquanto, usuário, desejo adicionar uma postagem | wont |
 
 <!-- | EP01 | HU05 | Eu enquanto, usuário, no modo criança, desejo uma animação ao pedir a tradução de uma frase | wont |-->
 <!-- | EP06 | HU34 | Eu enquanto, usuário, ao me cadastrar devo entrar no modo criança caso tenha menos de 16 anos | must | -->

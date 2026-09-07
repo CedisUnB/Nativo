@@ -12,8 +12,7 @@ export default async function DownloadFile(fileName:string, fileUrl: string) {
         }).promise;
 
         if (downloadResult.statusCode === 200) {
-            console.log('Download concluído:', filePath);
-            Alert.alert('Download concluído', 'O arquivo foi salvo com sucesso!');
+            Alert.alert('Download concluído', `O arquivo foi salvo com sucesso em ${filePath}!`);
         } else {
             console.warn('Falha no download. Código:', downloadResult.statusCode);
             Alert.alert('Erro', 'Não foi possível baixar o arquivo.');
