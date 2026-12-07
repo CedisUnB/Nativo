@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: 'https://server1577.tailfd018a.ts.net/api',
+  baseURL: 'https://nativo.onrender.com/api',
   timeout: 60000,
   headers: {
     'Content-Type': 'application/json',
