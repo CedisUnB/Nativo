@@ -21,6 +21,9 @@ from app.routes.SyncRoute import sync_bp
 def create_app():
     app = Flask(__name__)
 
+    app.config["DEBUG"] = os.getenv("FLASK_DEBUG") == "1"
+    app.config["ENV"] = os.getenv("FLASK_ENV")
+
     if os.getenv('FLASK_ENV') == 'development':
         Swagger(app, template={
             'swagger': '2.0',
