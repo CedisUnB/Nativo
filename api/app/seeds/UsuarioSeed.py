@@ -12,6 +12,7 @@ def run():
     usuarios = [
         {
             "nome": "Admin",
+            "cpf": "25224271053",
             "email": "admin@site.com",
             "senha": senha_hash_str,
             "data_nascimento": datetime(1990, 1, 1),
@@ -19,6 +20,7 @@ def run():
         },
         {
             "nome": "Professor",
+            "cpf": "99500069024",
             "email": "joao@site.com",
             "senha": senha_hash_str,
             "data_nascimento": datetime(1985, 6, 20),
@@ -26,6 +28,7 @@ def run():
         },
         {
             "nome": "Moderadora",
+            "cpf": "57879595074",
             "email": "ana@site.com",
             "senha": senha_hash_str,
             "data_nascimento": datetime(1992, 3, 15),
@@ -33,10 +36,11 @@ def run():
         },
         {
             "nome": "Usuário Padrão",
+            "cpf": "01421229048",
             "email": "user@site.com",
             "senha": senha_hash_str,
             "data_nascimento": datetime(2000, 12, 5),
-            "perfil": "moderador",
+            "perfil": "padrao",
         },
     ]
 
@@ -45,3 +49,6 @@ def run():
         db.collection("usuario").add(user)
 
     print("Usuários adicionados com sucesso.")
+
+if __name__ == '__main__':
+    run()
