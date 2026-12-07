@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Munduruku.ImportApi/Munduruku.ImportApi.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Munduruku.ImportApi.Tests/Munduruku.ImportApi.Tests.csproj" />
+  </Folder>
+</Solution>

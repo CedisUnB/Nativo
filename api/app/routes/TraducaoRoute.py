@@ -8,6 +8,8 @@ from datetime import datetime
 from flask import Blueprint, request, jsonify, g
 from firebase_admin import firestore
 from datetime import datetime
+import os
+from openai import OpenAI
 
 bp = Blueprint("traducao", __name__)
 db = firestore.client()
@@ -152,6 +154,52 @@ def buscar_traducao(traducao_id):
     traducao_data['id'] = traducao_doc.id
 
     return jsonify(traducao_data), 200
+
+@bp.route('/traducao/ia', methods=['POST'])
+@autenticar_jwt
+def traduzir_ia():
+
+    """
+    Traduzir utilizando Inteligência Artificial
+    ---
+    security:
+      - Bearer: []
+
+    tags:
+      - Tradução
+
+    parameters:
+      - name: body
+        in: body
+        required: true
+        schema:
+          type: object
+          required:
+            - texto
+          properties:
+            texto:
+              type: string
+
+    responses:
+      200:
+        description: Retorna a tradução gerada pela IA
+    """
+
+    data = request.get_json()
+
+    texto = data.get("texto")
+
+    if not texto:
+        return jsonify({
+            "error": "Texto não informado"
+        }), 400
+
+    resultado = TraducaoService.traduzir_com_ia(texto)
+
+    if "error" in resultado:
+        return jsonify(resultado), 404
+
+    return jsonify(resultado), 200
 
 @bp.route('/traducao/usuario/<usuario_id>', methods=['POST'])
 @autenticar_jwt
