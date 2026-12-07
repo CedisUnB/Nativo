@@ -6,7 +6,11 @@ from app.services.TraducaoService import TraducaoService
 from app.middlewares.autenticar_jwt import autenticar_jwt
 from app.middlewares.verificar_professor import verificar_professor
 from app.middlewares.verificar_professor_admin import verificar_professor_admin
-from urllib.parse import urlparse, unquote
+from app.helpers.midia_validator import (
+    extrair_caminho_blob,
+    gerar_nome_unico,
+    validar_arquivo_midia,
+)
 from datetime import datetime
 from flask import Blueprint, request, jsonify, g
 from firebase_admin import firestore, storage
@@ -81,23 +85,37 @@ def editar_traducao_discurso(traducao_id):
     video = request.files.get('video')
     audio = request.files.get('audio')
 
+    ext_foto = ext_video = ext_audio = None
+    if foto and foto.filename != "":
+        ext_foto, erro_midia = validar_arquivo_midia(foto, categoria="imagem")
+        if erro_midia:
+            return jsonify({"erro": f"Foto inválida: {erro_midia}"}), 400
+    if video and video.filename != "":
+        ext_video, erro_midia = validar_arquivo_midia(video, categoria="video")
+        if erro_midia:
+            return jsonify({"erro": f"Vídeo inválido: {erro_midia}"}), 400
+    if audio and audio.filename != "":
+        ext_audio, erro_midia = validar_arquivo_midia(audio, categoria="audio")
+        if erro_midia:
+            return jsonify({"erro": f"Áudio inválido: {erro_midia}"}), 400
+
     try:
         bucket = storage.bucket()
         if foto and foto.filename != "":
-            blob_foto = bucket.blob(f"fotos/{uuid.uuid4()}_{foto.filename}")
-            blob_foto.upload_from_file(foto, content_type=foto.content_type)
+            blob_foto = bucket.blob(f"fotos/{gerar_nome_unico(foto.filename, ext_foto)}")
+            blob_foto.upload_from_file(foto.stream, content_type=foto.content_type)
             blob_foto.make_public()
             dados_traducao['imagem_url'] = blob_foto.public_url 
 
         if video and video.filename != "":
-            blob_video = bucket.blob(f"traducoes/videos/{uuid.uuid4()}_{video.filename}")
-            blob_video.upload_from_file(video, content_type=video.content_type)
+            blob_video = bucket.blob(f"traducoes/videos/{gerar_nome_unico(video.filename, ext_video)}")
+            blob_video.upload_from_file(video.stream, content_type=video.content_type)
             blob_video.make_public()
             dados_traducao['video_url'] = blob_video.public_url
 
         if audio and audio.filename != "":
-            blob_audio = bucket.blob(f"traducoes/audios/{uuid.uuid4()}_{audio.filename}")
-            blob_audio.upload_from_file(audio, content_type=audio.content_type)
+            blob_audio = bucket.blob(f"traducoes/audios/{gerar_nome_unico(audio.filename, ext_audio)}")
+            blob_audio.upload_from_file(audio.stream, content_type=audio.content_type)
             blob_audio.make_public()
             dados_traducao['audio_url'] = blob_audio.public_url
     except Exception as e:
@@ -363,6 +381,20 @@ def cadastrar_traducao():
     video = request.files.get('video')
     audio = request.files.get('audio')
 
+    ext_foto = ext_video = ext_audio = None
+    if foto and foto.filename != "":
+        ext_foto, erro_midia = validar_arquivo_midia(foto, categoria="imagem")
+        if erro_midia:
+            return jsonify({"erro": f"Foto inválida: {erro_midia}"}), 400
+    if video and video.filename != "":
+        ext_video, erro_midia = validar_arquivo_midia(video, categoria="video")
+        if erro_midia:
+            return jsonify({"erro": f"Vídeo inválido: {erro_midia}"}), 400
+    if audio and audio.filename != "":
+        ext_audio, erro_midia = validar_arquivo_midia(audio, categoria="audio")
+        if erro_midia:
+            return jsonify({"erro": f"Áudio inválido: {erro_midia}"}), 400
+
     try:
         bucket = storage.bucket()
         foto_url = None
@@ -370,20 +402,20 @@ def cadastrar_traducao():
         audio_url = None
 
         if foto and foto.filename != "":
-            blob_foto = bucket.blob(f"fotos/{uuid.uuid4()}_{foto.filename}")
-            blob_foto.upload_from_file(foto, content_type=foto.content_type)
+            blob_foto = bucket.blob(f"fotos/{gerar_nome_unico(foto.filename, ext_foto)}")
+            blob_foto.upload_from_file(foto.stream, content_type=foto.content_type)
             blob_foto.make_public()
             foto_url = blob_foto.public_url 
 
         if video and video.filename != "":
-            blob_video = bucket.blob(f"traducoes/videos/{uuid.uuid4()}_{video.filename}")
-            blob_video.upload_from_file(video, content_type=video.content_type)
+            blob_video = bucket.blob(f"traducoes/videos/{gerar_nome_unico(video.filename, ext_video)}")
+            blob_video.upload_from_file(video.stream, content_type=video.content_type)
             blob_video.make_public()
             video_url = blob_video.public_url
 
         if audio and audio.filename != "":
-            blob_audio = bucket.blob(f"traducoes/audios/{uuid.uuid4()}_{audio.filename}")
-            blob_audio.upload_from_file(audio, content_type=audio.content_type)
+            blob_audio = bucket.blob(f"traducoes/audios/{gerar_nome_unico(audio.filename, ext_audio)}")
+            blob_audio.upload_from_file(audio.stream, content_type=audio.content_type)
             blob_audio.make_public()
             audio_url = blob_audio.public_url
 
@@ -571,11 +603,11 @@ def remover_midia(traducao_id):
     if apagar_servidor and url_midia:
         try:
             bucket = storage.bucket()
-            parsed_url = urlparse(url_midia)
-            caminho_blob = unquote(parsed_url.path).lstrip("/")
-            blob = bucket.blob(caminho_blob)
-            if blob.exists():
-                blob.delete()
+            caminho_blob = extrair_caminho_blob(url_midia, getattr(bucket, "name", None))
+            if caminho_blob:
+                blob = bucket.blob(caminho_blob)
+                if blob.exists():
+                    blob.delete()
             
             todas_traducoes = db.collection("traducao").stream()
             

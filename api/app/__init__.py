@@ -1,6 +1,6 @@
 import os
 
-from flask import Flask
+from flask import Flask, jsonify
 from flasgger import Swagger
 
 from app.routes.UsuarioRoute import bp as usuarios_bp
@@ -23,6 +23,12 @@ def create_app():
 
     app.config["DEBUG"] = os.getenv("FLASK_DEBUG") == "1"
     app.config["ENV"] = os.getenv("FLASK_ENV")
+    max_upload_mb = int(os.getenv("MAX_UPLOAD_MB", "60"))
+    app.config["MAX_CONTENT_LENGTH"] = max_upload_mb * 1024 * 1024
+
+    @app.errorhandler(413)
+    def payload_too_large(_error):
+        return jsonify({"erro": f"O tamanho máximo da requisição é {max_upload_mb}MB."}), 413
 
     if os.getenv('FLASK_ENV') == 'development':
         Swagger(app, template={

@@ -1,8 +1,10 @@
+import uuid
 from xml.dom import ValidationErr
 from app.firebase import bucket, db
 from flask import Blueprint, g, request, jsonify
 from app.services import UsuarioService
 from app.schemas.UsuarioSchema import UsuarioSchema
+from app.helpers.midia_validator import validar_arquivo_midia
 from app.middlewares.autenticar_jwt import autenticar_jwt
 from app.middlewares.verificar_admin import verificar_admin
 
@@ -235,11 +237,16 @@ def editar_status_usuario(usuario_id):
 @autenticar_jwt
 def upload_file():
     if 'file' not in request.files:
-        return jsonify({'error': 'Nenhum arquivo enviado'}), 400
+        return jsonify({'erro': 'Nenhum arquivo enviado', 'error': 'Nenhum arquivo enviado'}), 400
     
     file = request.files['file']
-    blob = bucket.blob(file.filename)
-    blob.upload_from_file(file)
+    extensao, erro = validar_arquivo_midia(file, categoria='qualquer')
+    if erro:
+        return jsonify({'erro': erro, 'error': erro}), 400
+
+    nome_unico = f"uploads/{uuid.uuid4()}.{extensao}"
+    blob = bucket.blob(nome_unico)
+    blob.upload_from_file(file.stream, content_type=file.content_type)
     
     blob.make_public()
     url = blob.public_url
