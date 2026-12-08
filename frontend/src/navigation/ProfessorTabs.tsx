@@ -11,8 +11,6 @@ import AtividadesScreen from '../screens/Atividades/AtividadesScreen';
 const Tab = createBottomTabNavigator();
 
 export default function ProfessorTabs() {
-  console.log('ProfessorTabs COM ATIVIDADES carregado');
-
   return (
     <Tab.Navigator
       tabBar={(props) => <CustomTabBar {...props} />}

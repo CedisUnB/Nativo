@@ -91,17 +91,15 @@ function Home() {
                         texto: texto.trim(),
                     });
 
-                    let traducaoData = response.data.traducao;
-
-                    if (response.data.imagem_url || response.data.audio_url || response.data.video_url) {
-                        traducaoData = traducaoData.map((trad: any) => ({
+                    const traducaoData = Array.isArray(response.data.traducao)
+                        ? response.data.traducao.map((trad: any) => ({
                             ...trad,
+                            id: trad.id || response.data.traducao_id,
                             imagem_url: trad.imagem_url || response.data.imagem_url,
                             audio_url: trad.audio_url || response.data.audio_url,
                             video_url: trad.video_url || response.data.video_url,
-                            id: trad.id || response.data.traducao_id
-                        }));
-                    }
+                        }))
+                        : [];
 
                     setTraducao(traducaoData);
                     setCategoria(response.data.categoria);

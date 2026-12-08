@@ -1,8 +1,9 @@
 import uuid
 from xml.dom import ValidationErr
-from app.firebase import bucket, db
+from app.firebase import db
 from flask import Blueprint, g, request, jsonify
 from app.services import UsuarioService
+from app.services.StorageService import StorageService
 from app.schemas.UsuarioSchema import UsuarioSchema
 from app.helpers.midia_validator import validar_arquivo_midia
 from app.middlewares.autenticar_jwt import autenticar_jwt
@@ -244,14 +245,16 @@ def upload_file():
     if erro:
         return jsonify({'erro': erro, 'error': erro}), 400
 
-    nome_unico = f"uploads/{uuid.uuid4()}.{extensao}"
-    blob = bucket.blob(nome_unico)
-    blob.upload_from_file(file.stream, content_type=file.content_type)
-    
-    blob.make_public()
-    url = blob.public_url
-    
-    return jsonify({'message': 'Arquivo enviado com sucesso', 'url': url})
+    try:
+        nome_unico = f"uploads/{uuid.uuid4()}.{extensao}"
+        url = StorageService.upload_arquivo(
+            file.stream,
+            nome_unico,
+            content_type=file.content_type,
+        )
+        return jsonify({'message': 'Arquivo enviado com sucesso', 'url': url})
+    except Exception as e:
+        return jsonify({'erro': str(e), 'error': str(e)}), 500
 
 @bp.route('/usuarios/<usuario_id>', methods=['PUT'])
 @autenticar_jwt

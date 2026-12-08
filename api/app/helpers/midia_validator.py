@@ -94,12 +94,26 @@ def gerar_nome_unico(filename, extensao):
 
 
 def extrair_caminho_blob(url_midia, bucket_name=None):
-    """Extrai o caminho interno do objeto no Firebase Storage/GCS a partir da URL."""
+    """Extrai o caminho interno do objeto no Supabase Storage ou Firebase/GCS a partir da URL."""
     if not url_midia:
         return None
 
     parsed_url = urlparse(url_midia)
     path = parsed_url.path or ""
+
+    # Formato Supabase Storage: /storage/v1/object/(public|authenticated|sign)/<bucket>/<caminho>
+    # ou /storage/v1/object/<bucket>/<caminho>
+    if "/storage/v1/object/" in path:
+        resto = path.split("/storage/v1/object/", 1)[1].lstrip("/")
+        for prefixo in ("public/", "authenticated/", "sign/"):
+            if resto.startswith(prefixo):
+                resto = resto[len(prefixo):]
+                break
+        if bucket_name and resto.startswith(f"{bucket_name}/"):
+            return unquote(resto[len(bucket_name) + 1:]).lstrip("/")
+        if "/" in resto:
+            return unquote(resto.split("/", 1)[1]).lstrip("/")
+        return unquote(resto).lstrip("/")
 
     # Formato Firebase Storage: /v0/b/<bucket>/o/<caminho_codificado>
     if "/o/" in path:

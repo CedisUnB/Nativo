@@ -103,6 +103,7 @@ export default function Configurations() {
         }
       ]);
     } catch (error: any) {
+      setIsDownloading(false);
       setIsLoading(false);
       if (error.message === 'ESPACO_INSUFICIENTE') {
         Alert.alert("Erro de Espaço", "Seu dispositivo não tem espaço livre suficiente para armazenar o acervo.");
@@ -133,7 +134,13 @@ export default function Configurations() {
       </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.card}>
+        <TouchableOpacity
+          style={styles.card}
+          activeOpacity={0.7}
+          onPress={handleDownload}
+          disabled={isLoading || isDownloading}
+          testID="download-acervo-button"
+        >
           <View style={styles.cardLeft}>
             <View style={[styles.iconContainer, { backgroundColor: '#e8f0fe' }]}>
               <MaterialIcon name="signal-wifi-off" size={22} color="#1a73e8" />
@@ -143,24 +150,19 @@ export default function Configurations() {
             </Text>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            {isLoading ? (
+            {isLoading || isDownloading ? (
               <ActivityIndicator size="small" color="#1a73e8" style={{ marginRight: 10 }} />
             ) : (
-              <TouchableOpacity
-                onPress={handleDownload}
-                style={{ padding: 4 }}
-                hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}
-                testID="download-acervo-button"
-              >
+              <View style={{ padding: 4 }}>
                 <Icon
                   name="cloud-download-outline"
                   size={26}
                   color={offlineAccess ? "#1a73e8" : "#042d1f"}
                 />
-              </TouchableOpacity>
+              </View>
             )}
           </View>
-        </View>
+        </TouchableOpacity>
 
         <TouchableOpacity
           style={styles.card}

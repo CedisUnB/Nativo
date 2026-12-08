@@ -2,18 +2,18 @@ import math
 import pytz
 import uuid
 from app.services.DiscursoService import DiscursoService
+from app.services.StorageService import StorageService
 from app.services.TraducaoService import TraducaoService
 from app.middlewares.autenticar_jwt import autenticar_jwt
 from app.middlewares.verificar_professor import verificar_professor
 from app.middlewares.verificar_professor_admin import verificar_professor_admin
 from app.helpers.midia_validator import (
-    extrair_caminho_blob,
     gerar_nome_unico,
     validar_arquivo_midia,
 )
 from datetime import datetime
 from flask import Blueprint, request, jsonify, g
-from firebase_admin import firestore, storage
+from firebase_admin import firestore
 import os
 from openai import OpenAI
 
@@ -100,24 +100,26 @@ def editar_traducao_discurso(traducao_id):
             return jsonify({"erro": f"Áudio inválido: {erro_midia}"}), 400
 
     try:
-        bucket = storage.bucket()
         if foto and foto.filename != "":
-            blob_foto = bucket.blob(f"fotos/{gerar_nome_unico(foto.filename, ext_foto)}")
-            blob_foto.upload_from_file(foto.stream, content_type=foto.content_type)
-            blob_foto.make_public()
-            dados_traducao['imagem_url'] = blob_foto.public_url 
+            dados_traducao['imagem_url'] = StorageService.upload_arquivo(
+                foto.stream,
+                f"fotos/{gerar_nome_unico(foto.filename, ext_foto)}",
+                content_type=foto.content_type,
+            )
 
         if video and video.filename != "":
-            blob_video = bucket.blob(f"traducoes/videos/{gerar_nome_unico(video.filename, ext_video)}")
-            blob_video.upload_from_file(video.stream, content_type=video.content_type)
-            blob_video.make_public()
-            dados_traducao['video_url'] = blob_video.public_url
+            dados_traducao['video_url'] = StorageService.upload_arquivo(
+                video.stream,
+                f"traducoes/videos/{gerar_nome_unico(video.filename, ext_video)}",
+                content_type=video.content_type,
+            )
 
         if audio and audio.filename != "":
-            blob_audio = bucket.blob(f"traducoes/audios/{gerar_nome_unico(audio.filename, ext_audio)}")
-            blob_audio.upload_from_file(audio.stream, content_type=audio.content_type)
-            blob_audio.make_public()
-            dados_traducao['audio_url'] = blob_audio.public_url
+            dados_traducao['audio_url'] = StorageService.upload_arquivo(
+                audio.stream,
+                f"traducoes/audios/{gerar_nome_unico(audio.filename, ext_audio)}",
+                content_type=audio.content_type,
+            )
     except Exception as e:
         return jsonify({"erro": f"Erro no upload de arquivos: {str(e)}"}), 500
 
@@ -396,28 +398,30 @@ def cadastrar_traducao():
             return jsonify({"erro": f"Áudio inválido: {erro_midia}"}), 400
 
     try:
-        bucket = storage.bucket()
         foto_url = None
         video_url = None
         audio_url = None
 
         if foto and foto.filename != "":
-            blob_foto = bucket.blob(f"fotos/{gerar_nome_unico(foto.filename, ext_foto)}")
-            blob_foto.upload_from_file(foto.stream, content_type=foto.content_type)
-            blob_foto.make_public()
-            foto_url = blob_foto.public_url 
+            foto_url = StorageService.upload_arquivo(
+                foto.stream,
+                f"fotos/{gerar_nome_unico(foto.filename, ext_foto)}",
+                content_type=foto.content_type,
+            )
 
         if video and video.filename != "":
-            blob_video = bucket.blob(f"traducoes/videos/{gerar_nome_unico(video.filename, ext_video)}")
-            blob_video.upload_from_file(video.stream, content_type=video.content_type)
-            blob_video.make_public()
-            video_url = blob_video.public_url
+            video_url = StorageService.upload_arquivo(
+                video.stream,
+                f"traducoes/videos/{gerar_nome_unico(video.filename, ext_video)}",
+                content_type=video.content_type,
+            )
 
         if audio and audio.filename != "":
-            blob_audio = bucket.blob(f"traducoes/audios/{gerar_nome_unico(audio.filename, ext_audio)}")
-            blob_audio.upload_from_file(audio.stream, content_type=audio.content_type)
-            blob_audio.make_public()
-            audio_url = blob_audio.public_url
+            audio_url = StorageService.upload_arquivo(
+                audio.stream,
+                f"traducoes/audios/{gerar_nome_unico(audio.filename, ext_audio)}",
+                content_type=audio.content_type,
+            )
 
         # Processamento do Discurso (Achatado como na develop)
         discursos_duplicados = db.collection("discurso") \
@@ -602,12 +606,7 @@ def remover_midia(traducao_id):
     url_midia = doc.to_dict().get(tipo_midia)
     if apagar_servidor and url_midia:
         try:
-            bucket = storage.bucket()
-            caminho_blob = extrair_caminho_blob(url_midia, getattr(bucket, "name", None))
-            if caminho_blob:
-                blob = bucket.blob(caminho_blob)
-                if blob.exists():
-                    blob.delete()
+            StorageService.excluir_por_url(url_midia)
             
             todas_traducoes = db.collection("traducao").stream()
             

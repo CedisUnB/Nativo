@@ -1,5 +1,5 @@
 from flask import Blueprint, request, jsonify
-from app.firebase import bucket
+from app.services.StorageService import StorageService
 from app.middlewares.autenticar_jwt import autenticar_jwt
 from app.helpers.midia_validator import validar_arquivo_midia
 import uuid
@@ -25,15 +25,16 @@ def upload_midia():
 
     try:
         nome_unico = f"{uuid.uuid4()}.{extensao}"
-        
-        blob = bucket.blob(f"{pasta_destino}/{nome_unico}")
-        
-        blob.upload_from_file(file.stream, content_type=file.content_type)
-        blob.make_public()
+        caminho_destino = f"{pasta_destino}/{nome_unico}"
+        public_url = StorageService.upload_arquivo(
+            file.stream,
+            caminho_destino,
+            content_type=file.content_type,
+        )
         
         return jsonify({
             "mensagem": "Upload concluído com sucesso", 
-            "url": blob.public_url
+            "url": public_url
         }), 200
         
     except Exception as e:

@@ -64,16 +64,30 @@ class DiscursoService:
 
         # retorna o discurso correspondente + categoria
         discurso_doc = db.collection("discurso").document(traducao_data.get("discurso_id")).get()
-        if discurso_doc.exists:
-            discurso_data = discurso_doc.to_dict()
-            
+        if not discurso_doc.exists:
+            return None
+        discurso_data = discurso_doc.to_dict()
+
+        imagem_url = traducao_data.get("imagem_url", None)
+        video_url = traducao_data.get("video_url", None)
+        audio_url = traducao_data.get("audio_url", None)
+
         resumo = {
+            "traducao_id": traducao_doc.id,
             "discurso": traducao_data.get("texto"),
-            "categoria": discurso_doc.get("discurso_categoria"),
-            "imagem_url": traducao_data.get("imagem_url", None),
-            "video_url": traducao_data.get("video_url", None),
-            "audio_url": traducao_data.get("audio_url", None),
-            "traducao": [ {"texto": discurso_data.get("texto")} ]
+            "categoria": discurso_data.get("discurso_categoria"),
+            "imagem_url": imagem_url,
+            "video_url": video_url,
+            "audio_url": audio_url,
+            "traducao": [
+                {
+                    "id": traducao_doc.id,
+                    "texto": discurso_data.get("texto"),
+                    "imagem_url": imagem_url,
+                    "video_url": video_url,
+                    "audio_url": audio_url,
+                }
+            ],
         }
 
         return resumo

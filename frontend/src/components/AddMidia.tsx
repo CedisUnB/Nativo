@@ -40,26 +40,32 @@ export const ModalAdicionarMidia = ({ visible, onClose, traducaoId, traducao, on
             return;
         }
 
+        const idFinal = traducaoId || traducao?.id;
+        if (!idFinal) {
+            Alert.alert("Erro", "ID da tradução não encontrado. Faça a busca novamente.");
+            return;
+        }
+
         if (!foto && !audio && !video) return Alert.alert("Aviso", "Selecione pelo menos um arquivo para adicionar.");
 
         setCarregando(true);
         const formData = new FormData();
 
-        if (foto) formData.append("foto", { uri: foto.uri, type: 'image/jpeg', name: 'foto.jpg' } as any);
-        if (audio) formData.append("audio", { uri: audio.uri, type: 'audio/mpeg', name: 'audio.mp3' } as any);
-        if (video) formData.append("video", { uri: video.uri, type: 'video/mp4', name: 'video.mp4' } as any);
+        if (foto) formData.append("foto", { uri: foto.uri, type: foto.type || 'image/jpeg', name: foto.fileName || 'foto.jpg' } as any);
+        if (audio) formData.append("audio", { uri: audio.uri, type: audio.type || 'audio/mpeg', name: audio.name || 'audio.mp3' } as any);
+        if (video) formData.append("video", { uri: video.uri, type: video.type || 'video/mp4', name: video.fileName || 'video.mp4' } as any);
 
         try {
             // O endpoint PUT atualiza os campos, adicionando a nova mídia sem afetar as existentes
-            await api.put(`/traducao/${traducaoId}/com-discurso`, formData, {
+            await api.put(`/traducao/${idFinal}/com-discurso`, formData, {
                 headers: { 'Content-Type': 'multipart/form-data' }
             });
             Alert.alert("Sucesso", "Mídias adicionadas com sucesso!");
             onSucesso();
             onClose();
             setFoto(null); setAudio(null); setVideo(null);
-        } catch (e) {
-            Alert.alert("Erro", "Falha ao adicionar mídias.");
+        } catch (e: any) {
+            Alert.alert("Erro", e?.response?.data?.erro || "Falha ao adicionar mídias.");
         } finally {
             setCarregando(false);
         }
